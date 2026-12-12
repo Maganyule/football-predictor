@@ -1,0 +1,75 @@
+{% extends "predictions/base.html" %}
+{% block content %}
+<style>
+.pg { font-size: 22px; margin: 4px 0 6px; }
+.lead { font-size: 13px; color: #94a3b8; line-height: 1.6; margin: 0 0 14px; }
+.lg { font-size: 11px; color: #94a3b8; font-weight: bold; text-transform: uppercase; letter-spacing: 0.04em; }
+</style>
+<h2 class="pg">🔥 Top picks</h2>
+<p class="lead">The model's most confident picks for the next 7 days across all 5 leagues. Confident does not mean certain.</p>
+{% if matches %}
+<input id="q" class="search" type="search" placeholder="🔍 Search a team or league..." autocomplete="off">
+<details class="filters">
+  <summary>⚙️ Filters</summary>
+  <div class="grp">When</div>
+  <div class="chips">
+    <button type="button" data-group="when" data-value="all" class="on">Next 7 days</button>
+    <button type="button" data-group="when" data-value="today">Today</button>
+  </div>
+  <div class="grp">Prediction</div>
+  <div class="chips">
+    <button type="button" data-group="pick" data-value="all" class="on">All</button>
+    <button type="button" data-group="pick" data-value="home">Home win</button>
+    <button type="button" data-group="pick" data-value="draw">Draw</button>
+    <button type="button" data-group="pick" data-value="away">Away win</button>
+  </div>
+  <div class="grp">Confidence</div>
+  <div class="chips">
+    <button type="button" data-group="level" data-value="all" class="on">All</button>
+    <button type="button" data-group="level" data-value="high">Strong</button>
+    <button type="button" data-group="level" data-value="mid">Medium</button>
+  </div>
+  <button type="button" id="clear" class="clear">Clear filters</button>
+</details>
+<div id="count" class="count"></div>
+{% endif %}
+<div id="list">
+{% for m in matches %}
+<div class="card" data-search="{{ m.home|lower }} {{ m.away|lower }} {{ m.league|lower }}" data-date="{{ m.date }}" data-pick="{{ m.pick|slice:':4'|lower }}" data-level="{{ m.level }}" data-conf="{{ m.confidence }}">
+  <div class="when"><span class="lg">{{ m.league }}</span> · <span data-utc="{{ m.date }}">{{ m.date }}</span></div>
+  <div class="row">
+    <div class="team">
+      {% if m.home_crest %}<img src="{{ m.home_crest }}" alt="" loading="lazy">{% endif %}
+      <span>{{ m.home }}</span>
+      <div class="form">{% for c in m.home_form %}<i class="f{{ c }}">{{ c }}</i>{% endfor %}</div>
+    </div>
+    <div class="mid">vs</div>
+    <div class="team">
+      {% if m.away_crest %}<img src="{{ m.away_crest }}" alt="" loading="lazy">{% endif %}
+      <span>{{ m.away }}</span>
+      <div class="form">{% for c in m.away_form %}<i class="f{{ c }}">{{ c }}</i>{% endfor %}</div>
+    </div>
+  </div>
+  <div class="bar">
+    <i class="h" style="width:{{ m.p_home }}%"></i>
+    <i class="d" style="width:{{ m.p_draw }}%"></i>
+    <i class="a" style="width:{{ m.p_away }}%"></i>
+  </div>
+  <div class="nums"><span>Home {{ m.p_home }}%</span><span>Draw {{ m.p_draw }}%</span><span>Away {{ m.p_away }}%</span></div>
+  <div class="picks">
+    <span class="badge {{ m.level }}">{% if m.level == 'low' %}Close call: {% endif %}{{ m.pick }} {{ m.confidence }}%</span>
+    <span class="muted">Expected score {{ m.xg_home }} - {{ m.xg_away }}</span>
+  </div>
+  <div class="safer">Safer option: {{ m.safer }} ({{ m.safer_pct }}%)</div>
+  {% if m.id %}<a class="more" href="{% url 'match' m.code m.id %}">Match details ›</a>{% endif %}
+</div>
+{% empty %}
+<p class="note">No matches found for the next 7 days.</p>
+{% endfor %}
+</div>
+<p id="none" class="none">No matches fit these filters.</p>
+{% if missing %}
+<p class="note">Not loaded yet: {{ missing|join:", " }}. Wait a minute and refresh the page.</p>
+{% endif %}
+{% include "predictions/filter_assets.html" %}
+{% endblock %}
