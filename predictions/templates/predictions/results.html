@@ -1,0 +1,20 @@
+{% extends "predictions/base.html" %}
+{% block content %}
+{% if error %}<p class="err">{{ error }}</p>{% endif %}
+{% if summary.total %}
+<div class="sum">
+  <div class="big">{{ summary.percent }}%</div>
+  <div>{{ summary.correct }} correct out of {{ summary.total }} matches this season</div>
+  <div class="note">Guessing at random gets about 33%.</div>
+</div>
+{% endif %}
+{% for r in rows %}
+<div class="card {% if r.correct %}ok{% else %}bad{% endif %}">
+  <div class="when" data-utc="{{ r.date }}">{{ r.date }}</div>
+  <div class="teams"><span>{{ r.home }}</span><b>{{ r.score }}</b><span>{{ r.away }}</span></div>
+  <div class="pick">Picked: {{ r.pick }} ({{ r.confidence }}%) {% if r.correct %}✅{% else %}❌{% endif %}</div>
+</div>
+{% empty %}
+{% if not error %}<p>No results yet for this league.</p>{% endif %}
+{% endfor %}
+{% endblock %}
