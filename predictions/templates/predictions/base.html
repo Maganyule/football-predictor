@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1220">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon.svg">
+<title>Football Predictor</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Arial, sans-serif; background: #0b1220; color: #e5e7eb; }
+header { padding: 14px 14px 6px; position: sticky; top: 0; background: #0b1220; z-index: 5; }
+h1 { margin: 0 0 10px; font-size: 20px; }
+.tabs, .leagues { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; }
+.tabs a, .leagues a { white-space: nowrap; padding: 8px 14px; border-radius: 20px; background: #1f2937; color: #cbd5e1; text-decoration: none; font-size: 14px; }
+.tabs a.on, .leagues a.on { background: #16a34a; color: #fff; }
+main { padding: 8px 14px 40px; }
+.card { background: #111a2e; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+.card.ok { border-left: 4px solid #16a34a; }
+.card.bad { border-left: 4px solid #dc2626; }
+.when { font-size: 12px; color: #94a3b8; margin-bottom: 6px; }
+.teams { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: bold; }
+.vs { color: #94a3b8; font-weight: normal; font-size: 12px; }
+.bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; margin: 10px 0 4px; background: #1f2937; }
+.bar .h { background: #16a34a; }
+.bar .d { background: #94a3b8; }
+.bar .a { background: #3b82f6; }
+.nums { display: flex; justify-content: space-between; font-size: 12px; color: #94a3b8; }
+.pick { margin-top: 8px; font-size: 14px; }
+.err { background: #7f1d1d; padding: 12px; border-radius: 10px; }
+.sum { background: #111a2e; border-radius: 12px; padding: 14px; margin-bottom: 12px; text-align: center; }
+.sum .big { font-size: 34px; font-weight: bold; color: #22c55e; }
+.note { font-size: 12px; color: #94a3b8; margin-top: 16px; }
+#install { display: none; margin: 4px 0 8px; padding: 8px 14px; border: 0; border-radius: 20px; background: #3b82f6; color: #fff; font-size: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>⚽ Football Predictor</h1>
+  <button id="install">Install app</button>
+  <div class="tabs">
+    <a href="{% url 'index' %}?league={{ league }}" class="{% if page == 'upcoming' %}on{% endif %}">Predictions</a>
+    <a href="{% url 'results' %}?league={{ league }}" class="{% if page == 'results' %}on{% endif %}">Results</a>
+  </div>
+  <div class="leagues">
+    {% for code, name in leagues %}
+    <a href="?league={{ code }}" class="{% if code == league %}on{% endif %}">{{ name }}</a>
+    {% endfor %}
+  </div>
+</header>
+<main>
+{% block content %}{% endblock %}
+<p class="note">Predictions are estimates from past goals data. They are not guaranteed. Never bet money you cannot afford to lose.</p>
+</main>
+<script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/sw.js");
+}
+var deferred = null;
+var btn = document.getElementById("install");
+window.addEventListener("beforeinstallprompt", function (e) {
+  e.preventDefault();
+  deferred = e;
+  btn.style.display = "inline-block";
+});
+btn.addEventListener("click", function () {
+  if (!deferred) return;
+  deferred.prompt();
+  deferred = null;
+  btn.style.display = "none";
+});
+document.querySelectorAll("[data-utc]").forEach(function (el) {
+  var d = new Date(el.getAttribute("data-utc"));
+  el.textContent = d.toLocaleString([], {
+    weekday: "short", day: "numeric", month: "short",
+    hour: "2-digit", minute: "2-digit"
+  });
+});
+</script>
+</body>
+</html>
