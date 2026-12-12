@@ -1,0 +1,43 @@
+{% extends "predictions/base.html" %}
+{% block content %}
+<style>
+.pg { font-size: 22px; margin: 4px 0 10px; }
+.tbl { background: #111a2e; border: 1px solid #1c2740; border-radius: 14px; overflow: hidden; }
+.tr { display: grid; grid-template-columns: 24px 1fr 24px 24px 24px 24px 34px 32px; gap: 4px; align-items: center; padding: 9px 10px; font-size: 13px; border-bottom: 1px solid #16223a; border-left: 3px solid transparent; }
+.tr:last-child { border-bottom: 0; }
+.tr.head { font-size: 11px; color: #94a3b8; background: #0f172a; }
+.tr .c { text-align: center; }
+.tr .tm { display: flex; align-items: center; gap: 8px; min-width: 0; font-weight: bold; }
+.tr .tm img { width: 20px; height: 20px; object-fit: contain; flex-shrink: 0; }
+.tr .tm span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tr .pts { font-weight: bold; text-align: center; }
+.tr.top { border-left-color: #22c55e; }
+.tr.down { border-left-color: #dc2626; }
+.legend { font-size: 12px; color: #94a3b8; margin: 10px 2px; line-height: 1.7; }
+</style>
+<h2 class="pg">📋 League table</h2>
+{% if error %}<p class="err">{{ error }}</p>{% endif %}
+{% if rows %}
+<div class="tbl">
+  <div class="tr head"><div class="c">#</div><div>Team</div><div class="c">P</div><div class="c">W</div><div class="c">D</div><div class="c">L</div><div class="c">GD</div><div class="c">Pts</div></div>
+  {% for r in rows %}
+  <div class="tr {{ r.zone }}">
+    <div class="c">{{ r.pos }}</div>
+    <div class="tm">{% if r.crest %}<img src="{{ r.crest }}" alt="" loading="lazy">{% endif %}<span>{{ r.team }}</span></div>
+    <div class="c">{{ r.played }}</div>
+    <div class="c">{{ r.won }}</div>
+    <div class="c">{{ r.draw }}</div>
+    <div class="c">{{ r.lost }}</div>
+    <div class="c">{{ r.gd }}</div>
+    <div class="pts">{{ r.pts }}</div>
+  </div>
+  {% endfor %}
+</div>
+<div class="legend">
+  <span style="color:#22c55e">▌</span> Top 4 &nbsp; <span style="color:#dc2626">▌</span> Relegation zone (bottom {{ down }})<br>
+  {% if source == 'official' %}Official table from football-data.org.{% else %}Calculated from match results. Points deductions are not included.{% endif %}
+</div>
+{% elif not error %}
+<p class="note">No table available yet.</p>
+{% endif %}
+{% endblock %}
