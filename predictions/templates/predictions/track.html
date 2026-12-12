@@ -1,0 +1,50 @@
+{% extends "predictions/base.html" %}
+{% block content %}
+<style>
+.pg { font-size: 22px; margin: 4px 0 6px; }
+.lead { font-size: 13px; color: #94a3b8; line-height: 1.6; margin: 0 0 14px; }
+h3.sec { font-size: 15px; margin: 22px 0 8px; color: #f1f5f9; }
+.trow { display: grid; grid-template-columns: 1fr 1.2fr auto; gap: 10px; align-items: center; background: #111a2e; border: 1px solid #1c2740; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+.tl b { display: block; font-size: 14px; }
+.tl span { font-size: 11px; color: #94a3b8; }
+.tb { height: 8px; background: #1f2937; border-radius: 4px; overflow: hidden; }
+.tb i { display: block; height: 100%; background: #22c55e; }
+.tp { font-size: 16px; font-weight: bold; min-width: 42px; text-align: right; }
+.small { font-style: normal; font-size: 10px; background: #475569; color: #fff; border-radius: 8px; padding: 1px 6px; margin-left: 4px; }
+</style>
+<h2 class="pg">🏆 Track record</h2>
+<p class="lead">How the model would have done on past matches. Each match is predicted using only the games played <b>before</b> it. This is a backtest, not a record of live tips.</p>
+{% if error %}<p class="err">{{ error }}</p>{% endif %}
+{% if stats %}
+<div class="sum">
+  <div class="big">{{ stats.percent }}%</div>
+  <div>{{ stats.correct }} correct out of {{ stats.total }} matches{% if multi %} in {{ loaded }} league{{ loaded|pluralize }}{% endif %}</div>
+  <div class="note">Random guessing: about 33%.<br>Always picking the home team: {{ stats.baseline }}%.</div>
+</div>
+
+<h3 class="sec">By confidence level</h3>
+{% for g in stats.by_level %}
+<div class="trow">
+  <div class="tl"><b>{{ g.label }}{% if g.n and g.n < 30 %}<em class="small">small sample</em>{% endif %}</b><span>{% if g.n %}{{ g.n }} matches · model said ~{{ g.avg_conf }}%{% else %}no matches yet{% endif %}</span></div>
+  <div class="tb"><i style="width:{{ g.percent }}%"></i></div>
+  <div class="tp">{% if g.n %}{{ g.percent }}%{% else %}-{% endif %}</div>
+</div>
+{% endfor %}
+<p class="note">If "Strong" is clearly higher than "Close call", the confidence labels mean something.</p>
+
+<h3 class="sec">By type of pick</h3>
+{% for g in stats.by_pick %}
+<div class="trow">
+  <div class="tl"><b>{{ g.label }}{% if g.n and g.n < 30 %}<em class="small">small sample</em>{% endif %}</b><span>{% if g.n %}picked {{ g.n }} times{% else %}never picked{% endif %}</span></div>
+  <div class="tb"><i style="width:{{ g.percent }}%"></i></div>
+  <div class="tp">{% if g.n %}{{ g.percent }}%{% else %}-{% endif %}</div>
+</div>
+{% endfor %}
+<p class="note">Draws are hard to predict, so the model rarely picks them.</p>
+{% elif not error %}
+<p class="note">Loading the data for the first time can take a minute. Refresh this page shortly.</p>
+{% endif %}
+{% if missing %}
+<p class="note">Not loaded yet: {{ missing|join:", " }}. Wait a minute and refresh the page.</p>
+{% endif %}
+{% endblock %}
