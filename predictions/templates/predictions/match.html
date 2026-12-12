@@ -1,0 +1,94 @@
+{% extends "predictions/base.html" %}
+{% block content %}
+<style>
+.back { display: inline-block; margin: 2px 0 10px; font-size: 14px; text-decoration: none; }
+.mh { text-align: center; }
+.mh .lg { font-size: 12px; color: #94a3b8; margin-bottom: 2px; }
+.mh .row { text-align: center; }
+.sec { font-size: 15px; margin: 22px 0 8px; color: #f1f5f9; }
+.chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.sc { background: #1a2338; border-radius: 12px; padding: 8px 12px; font-size: 14px; }
+.sc b { font-size: 16px; }
+.sc span { color: #94a3b8; font-size: 12px; margin-left: 6px; }
+.mk { display: grid; grid-template-columns: 1fr 1.2fr auto; gap: 10px; align-items: center; background: #111a2e; border: 1px solid #1c2740; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; font-size: 14px; }
+.mk .tb { height: 8px; background: #1f2937; border-radius: 4px; overflow: hidden; }
+.mk .tb i { display: block; height: 100%; background: #3b82f6; }
+.mk .tp { font-weight: bold; min-width: 40px; text-align: right; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.fcol { background: #111a2e; border: 1px solid #1c2740; border-radius: 12px; padding: 10px; min-width: 0; }
+.fcol h4 { margin: 0 0 8px; font-size: 13px; }
+.fr { display: flex; align-items: center; gap: 6px; font-size: 12px; padding: 4px 0; }
+.res { font-style: normal; font-size: 10px; width: 18px; height: 18px; line-height: 18px; text-align: center; border-radius: 4px; color: #fff; font-weight: bold; flex-shrink: 0; }
+.fr .opp { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #cbd5e1; }
+.avg { font-size: 11px; color: #94a3b8; margin-top: 8px; line-height: 1.5; }
+.hr { background: #111a2e; border: 1px solid #1c2740; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; font-size: 14px; }
+.hr .when { margin-bottom: 4px; }
+</style>
+{% if error %}<p class="err">{{ error }}</p>{% endif %}
+{% if m %}
+<a class="back" href="{% url 'index' %}?league={{ league }}">‹ Back to matches</a>
+<div class="card mh">
+  <div class="lg">{{ m.league }}</div>
+  <div class="when" data-utc="{{ m.date }}">{{ m.date }}</div>
+  <div class="row">
+    <div class="team">
+      {% if m.home_crest %}<img src="{{ m.home_crest }}" alt="">{% endif %}
+      <span>{{ m.home }}</span>
+    </div>
+    <div class="mid">vs</div>
+    <div class="team">
+      {% if m.away_crest %}<img src="{{ m.away_crest }}" alt="">{% endif %}
+      <span>{{ m.away }}</span>
+    </div>
+  </div>
+  <div class="bar">
+    <i class="h" style="width:{{ m.p_home }}%"></i>
+    <i class="d" style="width:{{ m.p_draw }}%"></i>
+    <i class="a" style="width:{{ m.p_away }}%"></i>
+  </div>
+  <div class="nums"><span>Home {{ m.p_home }}%</span><span>Draw {{ m.p_draw }}%</span><span>Away {{ m.p_away }}%</span></div>
+  <div class="picks">
+    <span class="badge {{ m.level }}">{% if m.level == 'low' %}Close call: {% endif %}{{ m.pick }} {{ m.confidence }}%</span>
+    <span class="muted">Expected score {{ m.xg_home }} - {{ m.xg_away }}</span>
+  </div>
+  <div class="safer">Safer option: {{ m.safer }} ({{ m.safer_pct }}%)</div>
+</div>
+
+<h3 class="sec">Most likely scores</h3>
+<div class="chip-row">
+  {% for s in m.top_scores %}<div class="sc"><b>{{ s.score }}</b><span>{{ s.pct }}%</span></div>{% endfor %}
+</div>
+
+<h3 class="sec">Goals</h3>
+<div class="mk"><div>3 or more goals</div><div class="tb"><i style="width:{{ m.over25 }}%"></i></div><div class="tp">{{ m.over25 }}%</div></div>
+<div class="mk"><div>Both teams score</div><div class="tb"><i style="width:{{ m.btts }}%"></i></div><div class="tp">{{ m.btts }}%</div></div>
+<p class="note">Model estimates from past goals, not bookmaker odds.</p>
+
+<h3 class="sec">Recent form</h3>
+<div class="two">
+  <div class="fcol">
+    <h4>{{ m.home }}</h4>
+    {% for r in m.home_recent %}<div class="fr"><i class="res f{{ r.res }}">{{ r.res }}</i><span class="opp">{{ r.venue }} · {{ r.opp }}</span><b>{{ r.score }}</b></div>{% empty %}<div class="avg">No recent matches found.</div>{% endfor %}
+    <div class="avg">Last 10: scores {{ m.home_for }}, concedes {{ m.home_against }} per game</div>
+  </div>
+  <div class="fcol">
+    <h4>{{ m.away }}</h4>
+    {% for r in m.away_recent %}<div class="fr"><i class="res f{{ r.res }}">{{ r.res }}</i><span class="opp">{{ r.venue }} · {{ r.opp }}</span><b>{{ r.score }}</b></div>{% empty %}<div class="avg">No recent matches found.</div>{% endfor %}
+    <div class="avg">Last 10: scores {{ m.away_for }}, concedes {{ m.away_against }} per game</div>
+  </div>
+</div>
+
+<h3 class="sec">Head to head <span class="muted">(this season and last)</span></h3>
+{% if m.h2h.total %}
+<p class="note">{{ m.home }}: {{ m.h2h.won }} won, {{ m.h2h.drawn }} drawn, {{ m.h2h.lost }} lost in {{ m.h2h.total }} meeting{{ m.h2h.total|pluralize }}.</p>
+{% for r in m.h2h.rows %}
+<div class="hr"><div class="when" data-utc="{{ r.date }}">{{ r.date }}</div>{{ r.home }} <b>{{ r.score }}</b> {{ r.away }}</div>
+{% endfor %}
+{% else %}
+<p class="note">No meetings found in the data we have.</p>
+{% endif %}
+{% elif not error %}
+<a class="back" href="{% url 'index' %}?league={{ league }}">‹ Back to matches</a>
+<p class="note">This match could not be found. It may have already been played.</p>
+{% endif %}
+{% endblock %}
