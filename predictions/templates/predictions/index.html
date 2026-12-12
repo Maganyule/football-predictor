@@ -4,14 +4,30 @@
 {% for m in matches %}
 <div class="card">
   <div class="when" data-utc="{{ m.date }}">{{ m.date }}</div>
-  <div class="teams"><span>{{ m.home }}</span><span class="vs">vs</span><span>{{ m.away }}</span></div>
+  <div class="row">
+    <div class="team">
+      {% if m.home_crest %}<img src="{{ m.home_crest }}" alt="" loading="lazy">{% endif %}
+      <span>{{ m.home }}</span>
+      <div class="form">{% for c in m.home_form %}<i class="f{{ c }}">{{ c }}</i>{% endfor %}</div>
+    </div>
+    <div class="mid">vs</div>
+    <div class="team">
+      {% if m.away_crest %}<img src="{{ m.away_crest }}" alt="" loading="lazy">{% endif %}
+      <span>{{ m.away }}</span>
+      <div class="form">{% for c in m.away_form %}<i class="f{{ c }}">{{ c }}</i>{% endfor %}</div>
+    </div>
+  </div>
   <div class="bar">
     <i class="h" style="width:{{ m.p_home }}%"></i>
     <i class="d" style="width:{{ m.p_draw }}%"></i>
     <i class="a" style="width:{{ m.p_away }}%"></i>
   </div>
   <div class="nums"><span>Home {{ m.p_home }}%</span><span>Draw {{ m.p_draw }}%</span><span>Away {{ m.p_away }}%</span></div>
-  <div class="pick">Pick: <b>{{ m.pick }}</b> ({{ m.confidence }}%)</div>
+  <div class="picks">
+    <span class="badge {{ m.level }}">{% if m.level == 'low' %}Close call: {% endif %}{{ m.pick }} {{ m.confidence }}%</span>
+    <span class="muted">Expected score {{ m.xg_home }} - {{ m.xg_away }}</span>
+  </div>
+  <div class="safer">Safer option: {{ m.safer }} ({{ m.safer_pct }}%)</div>
 </div>
 {% empty %}
 {% if not error %}<p>No upcoming matches found for this league.</p>{% endif %}
