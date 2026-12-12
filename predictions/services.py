@@ -94,8 +94,11 @@ def update(model, hid, aid, hg, ag, now):
     model["ag"] += ag
 
 
-def poisson(k, lam):
-    return math.exp(-lam) * lam ** k / math.factorial(k)
+def pmf(lam, size=10):
+    out = [math.exp(-lam)]
+    for k in range(1, size):
+        out.append(out[-1] * lam / k)
+    return out
 
 
 def tau(i, j, lh, la):
@@ -130,10 +133,12 @@ def predict(model, hid, aid, now):
     lam_h = min(max(avg_h * h_att * a_def, 0.2), 4.5)
     lam_a = min(max(avg_a * a_att * h_def, 0.2), 4.5)
 
+    ph = pmf(lam_h)
+    pa = pmf(lam_a)
     home = draw = away = 0.0
     for i in range(10):
         for j in range(10):
-            p = poisson(i, lam_h) * poisson(j, lam_a) * tau(i, j, lam_h, lam_a)
+            p = ph[i] * pa[j] * tau(i, j, lam_h, lam_a)
             if i > j:
                 home += p
             elif i == j:
@@ -199,6 +204,15 @@ def previous_season(code, matches):
 
 
 def analyse(code):
+    cached = cache.get("analysis_" + code)
+    if cached is not None:
+        return cached
+    data = _analyse(code)
+    cache.set("analysis_" + code, data, 1800)
+    return data
+
+
+def _analyse(code):
     matches = fetch_matches(code)
     prev = previous_season(code, matches)
 
@@ -231,7 +245,10 @@ def analyse(code):
                     "away": name_of(m["awayTeam"]),
                     "score": str(hg) + "-" + str(ag),
                     "pick": LABELS[code_pick],
+                    "pick_code": code_pick,
+                    "actual": actual,
                     "confidence": conf,
+                    "level": level_of(conf),
                     "correct": code_pick == actual,
                 }
             )
@@ -249,7 +266,7 @@ def analyse(code):
 
     now = datetime.now(timezone.utc)
     upcoming_out = []
-    for m in upcoming[:20]:
+    for m in upcoming[:40]:
         hid = m["homeTeam"]["id"]
         aid = m["awayTeam"]["id"]
         probs = predict(model, hid, aid, now)
@@ -257,6 +274,7 @@ def analyse(code):
         s_label, s_pct = safer(probs)
         upcoming_out.append(
             {
+                "id": m.get("id"),
                 "date": m["utcDate"],
                 "home": name_of(m["homeTeam"]),
                 "away": name_of(m["awayTeam"]),
@@ -279,6 +297,40 @@ def analyse(code):
 
     return {
         "upcoming": upcoming_out,
-        "results": list(reversed(results))[:40],
+        "results": list(reversed(results))[:150],
+        "all_results": results,
         "summary": summary,
+    }
+
+
+def _group(rows):
+    n = len(rows)
+    c = sum(1 for r in rows if r["correct"])
+    return {
+        "n": n,
+        "correct": c,
+        "percent": round(100 * c / n) if n else 0,
+        "avg_conf": round(sum(r["confidence"] for r in rows) / n) if n else 0,
+    }
+
+
+def track_stats(results):
+    total = len(results)
+    correct = sum(1 for r in results if r["correct"])
+    home_wins = sum(1 for r in results if r["actual"] == "H")
+    levels = [("Strong", "high"), ("Medium", "mid"), ("Close call", "low")]
+    picks = [("Home win", "H"), ("Draw", "D"), ("Away win", "A")]
+    return {
+        "total": total,
+        "correct": correct,
+        "percent": round(100 * correct / total) if total else 0,
+        "baseline": round(100 * home_wins / total) if total else 0,
+        "by_level": [
+            dict(_group([r for r in results if r["level"] == key]), label=label)
+            for label, key in levels
+        ],
+        "by_pick": [
+            dict(_group([r for r in results if r["pick_code"] == key]), label=label)
+            for label, key in picks
+        ],
     }
