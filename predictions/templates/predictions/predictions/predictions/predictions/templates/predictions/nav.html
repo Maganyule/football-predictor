@@ -1,0 +1,7 @@
+<nav class="bottom">
+  <a href="{% url 'top' %}" class="{% if page == 'top' %}on{% endif %}"><span>🔥</span>Top picks</a>
+  <a href="{% url 'index' %}{% if league and league != 'ALL' %}?league={{ league }}{% endif %}" class="{% if page == 'upcoming' %}on{% endif %}"><span>📅</span>Matches</a>
+  <a href="{% url 'tables' %}{% if league and league != 'ALL' %}?league={{ league }}{% endif %}" class="{% if page == 'tables' %}on{% endif %}"><span>📋</span>Tables</a>
+  <a href="{% url 'results' %}{% if league and league != 'ALL' %}?league={{ league }}{% endif %}" class="{% if page == 'results' %}on{% endif %}"><span>📊</span>Results</a>
+  <a href="{% url 'track' %}{% if league %}?league={{ league }}{% endif %}" class="{% if page == 'track' %}on{% endif %}"><span>🏆</span>Record</a>
+</nav>
