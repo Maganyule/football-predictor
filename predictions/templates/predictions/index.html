@@ -1,0 +1,19 @@
+{% extends "predictions/base.html" %}
+{% block content %}
+{% if error %}<p class="err">{{ error }}</p>{% endif %}
+{% for m in matches %}
+<div class="card">
+  <div class="when" data-utc="{{ m.date }}">{{ m.date }}</div>
+  <div class="teams"><span>{{ m.home }}</span><span class="vs">vs</span><span>{{ m.away }}</span></div>
+  <div class="bar">
+    <i class="h" style="width:{{ m.p_home }}%"></i>
+    <i class="d" style="width:{{ m.p_draw }}%"></i>
+    <i class="a" style="width:{{ m.p_away }}%"></i>
+  </div>
+  <div class="nums"><span>Home {{ m.p_home }}%</span><span>Draw {{ m.p_draw }}%</span><span>Away {{ m.p_away }}%</span></div>
+  <div class="pick">Pick: <b>{{ m.pick }}</b> ({{ m.confidence }}%)</div>
+</div>
+{% empty %}
+{% if not error %}<p>No upcoming matches found for this league.</p>{% endif %}
+{% endfor %}
+{% endblock %}
