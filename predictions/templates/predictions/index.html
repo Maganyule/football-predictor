@@ -1,8 +1,42 @@
 {% extends "predictions/base.html" %}
 {% block content %}
 {% if error %}<p class="err">{{ error }}</p>{% endif %}
+{% if matches %}
+<input id="q" class="search" type="search" placeholder="🔍 Search a team..." autocomplete="off">
+<details class="filters">
+  <summary>⚙️ Filters &amp; sort</summary>
+  <div class="grp">When</div>
+  <div class="chips">
+    <button type="button" data-group="when" data-value="all" class="on">All</button>
+    <button type="button" data-group="when" data-value="today">Today</button>
+    <button type="button" data-group="when" data-value="week">Next 7 days</button>
+  </div>
+  <div class="grp">Prediction</div>
+  <div class="chips">
+    <button type="button" data-group="pick" data-value="all" class="on">All</button>
+    <button type="button" data-group="pick" data-value="home">Home win</button>
+    <button type="button" data-group="pick" data-value="draw">Draw</button>
+    <button type="button" data-group="pick" data-value="away">Away win</button>
+  </div>
+  <div class="grp">Confidence</div>
+  <div class="chips">
+    <button type="button" data-group="level" data-value="all" class="on">All</button>
+    <button type="button" data-group="level" data-value="high">Strong</button>
+    <button type="button" data-group="level" data-value="mid">Medium</button>
+    <button type="button" data-group="level" data-value="low">Close call</button>
+  </div>
+  <div class="grp">Sort by</div>
+  <div class="chips">
+    <button type="button" data-group="sort" data-value="soon" class="on">Soonest</button>
+    <button type="button" data-group="sort" data-value="conf">Most confident</button>
+  </div>
+  <button type="button" id="clear" class="clear">Clear filters</button>
+</details>
+<div id="count" class="count"></div>
+{% endif %}
+<div id="list">
 {% for m in matches %}
-<div class="card">
+<div class="card" data-search="{{ m.home|lower }} {{ m.away|lower }}" data-date="{{ m.date }}" data-pick="{{ m.pick|slice:':4'|lower }}" data-level="{{ m.level }}" data-conf="{{ m.confidence }}">
   <div class="when" data-utc="{{ m.date }}">{{ m.date }}</div>
   <div class="row">
     <div class="team">
@@ -32,4 +66,7 @@
 {% empty %}
 {% if not error %}<p>No upcoming matches found for this league.</p>{% endif %}
 {% endfor %}
+</div>
+<p id="none" class="none">No matches fit these filters.</p>
+{% include "predictions/filter_assets.html" %}
 {% endblock %}
