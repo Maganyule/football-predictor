@@ -5,13 +5,17 @@
 <div class="sum">
   <div class="big">{{ summary.percent }}%</div>
   <div>{{ summary.correct }} correct out of {{ summary.total }} matches this season</div>
-  <div class="note">Guessing at random gets about 33%.</div>
+  <div class="note">Guessing at random gets about 33%.<br>Always picking the home team would have got {{ summary.baseline }}%.{% if summary.last_season %}<br>The model also learned from last season.{% endif %}</div>
 </div>
 {% endif %}
 {% for r in rows %}
 <div class="card {% if r.correct %}ok{% else %}bad{% endif %}">
   <div class="when" data-utc="{{ r.date }}">{{ r.date }}</div>
-  <div class="teams"><span>{{ r.home }}</span><b>{{ r.score }}</b><span>{{ r.away }}</span></div>
+  <div class="row">
+    <div class="team"><span>{{ r.home }}</span></div>
+    <div class="score">{{ r.score }}</div>
+    <div class="team"><span>{{ r.away }}</span></div>
+  </div>
   <div class="pick">Picked: {{ r.pick }} ({{ r.confidence }}%) {% if r.correct %}✅{% else %}❌{% endif %}</div>
 </div>
 {% empty %}
