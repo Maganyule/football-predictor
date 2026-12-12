@@ -1,0 +1,102 @@
+<style>
+.search { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid #1c2740; background: #111a2e; color: #e5e7eb; font-size: 15px; margin-bottom: 10px; }
+details.filters { background: #111a2e; border: 1px solid #1c2740; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+details.filters summary { cursor: pointer; font-size: 14px; font-weight: bold; color: #cbd5e1; }
+.grp { font-size: 12px; color: #94a3b8; margin: 14px 0 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips button { padding: 8px 13px; border-radius: 16px; border: 0; background: #1a2338; color: #cbd5e1; font-size: 13px; }
+.chips button.on { background: #16a34a; color: #fff; font-weight: bold; }
+.clear { margin-top: 16px; padding: 8px 14px; border-radius: 16px; border: 1px solid #334155; background: transparent; color: #cbd5e1; font-size: 13px; }
+.count { font-size: 13px; color: #94a3b8; margin: 4px 2px 10px; }
+.none { display: none; text-align: center; color: #94a3b8; padding: 20px 0; }
+</style>
+<script>
+(function () {
+  var list = document.getElementById("list");
+  if (!list) return;
+  var cards = Array.prototype.slice.call(list.querySelectorAll(".card"));
+  cards.forEach(function (c, i) { c.setAttribute("data-idx", i); });
+  var defaults = { when: "all", pick: "all", level: "all", result: "all", sort: "soon" };
+  var state = { q: "" };
+  for (var k in defaults) { state[k] = defaults[k]; }
+  var countEl = document.getElementById("count");
+  var noneEl = document.getElementById("none");
+  var qEl = document.getElementById("q");
+  var chips = Array.prototype.slice.call(document.querySelectorAll(".chips button"));
+
+  function apply() {
+    var now = new Date();
+    var shown = [];
+    cards.forEach(function (c) {
+      var ok = true;
+      if (state.q && (c.getAttribute("data-search") || "").indexOf(state.q) === -1) { ok = false; }
+      ["pick", "level", "result"].forEach(function (g) {
+        var v = c.getAttribute("data-" + g);
+        if (state[g] !== "all" && v !== null && v !== state[g]) { ok = false; }
+      });
+      if (state.when !== "all") {
+        var d = new Date(c.getAttribute("data-date"));
+        if (state.when === "today" && d.toDateString() !== now.toDateString()) { ok = false; }
+        if (state.when === "week" && d - now > 7 * 86400000) { ok = false; }
+      }
+      c.style.display = ok ? "" : "none";
+      if (ok) { shown.push(c); }
+    });
+
+    var order = cards.slice();
+    order.sort(function (a, b) {
+      if (state.sort === "conf") {
+        var diff = parseInt(b.getAttribute("data-conf"), 10) - parseInt(a.getAttribute("data-conf"), 10);
+        if (diff !== 0) { return diff; }
+      }
+      return a.getAttribute("data-idx") - b.getAttribute("data-idx");
+    });
+    order.forEach(function (c) { list.appendChild(c); });
+
+    if (countEl) {
+      var text = "Showing " + shown.length + " of " + cards.length + " matches";
+      var judged = shown.filter(function (c) { return c.getAttribute("data-result") !== null; });
+      if (judged.length) {
+        var good = judged.filter(function (c) { return c.getAttribute("data-result") === "ok"; }).length;
+        text += " \u00b7 " + good + " correct (" + Math.round(100 * good / judged.length) + "%)";
+      }
+      countEl.textContent = text;
+    }
+    if (noneEl) { noneEl.style.display = (cards.length && !shown.length) ? "block" : "none"; }
+  }
+
+  chips.forEach(function (b) {
+    b.addEventListener("click", function () {
+      var g = b.getAttribute("data-group");
+      chips.forEach(function (x) {
+        if (x.getAttribute("data-group") === g) { x.classList.remove("on"); }
+      });
+      b.classList.add("on");
+      state[g] = b.getAttribute("data-value");
+      apply();
+    });
+  });
+
+  if (qEl) {
+    qEl.addEventListener("input", function () {
+      state.q = qEl.value.trim().toLowerCase();
+      apply();
+    });
+  }
+
+  var clear = document.getElementById("clear");
+  if (clear) {
+    clear.addEventListener("click", function () {
+      for (var k2 in defaults) { state[k2] = defaults[k2]; }
+      state.q = "";
+      if (qEl) { qEl.value = ""; }
+      chips.forEach(function (x) {
+        x.classList.toggle("on", x.getAttribute("data-value") === defaults[x.getAttribute("data-group")]);
+      });
+      apply();
+    });
+  }
+
+  apply();
+})();
+</script>
