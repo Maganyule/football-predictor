@@ -9,16 +9,21 @@
 <title>Football Predictor</title>
 <style>
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-body { margin: 0; font-family: system-ui, Arial, sans-serif; background: #0b1220; color: #e5e7eb; padding-bottom: 80px; }
+body { margin: 0; font-family: system-ui, Arial, sans-serif; background: #0b1220; color: #e5e7eb; padding-bottom: 90px; }
+a { color: #60a5fa; }
 header { padding: 16px 14px 4px; }
 .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-h1 { margin: 0; font-size: 20px; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand img { width: 34px; height: 34px; border-radius: 9px; }
+h1 { margin: 0; font-size: 19px; }
 #install { display: none; padding: 7px 14px; border: 0; border-radius: 20px; background: #3b82f6; color: #fff; font-size: 13px; font-weight: bold; }
 .leagues { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none; }
 .leagues::-webkit-scrollbar { display: none; }
 .leagues a { white-space: nowrap; padding: 8px 14px; border-radius: 20px; background: #1a2338; color: #cbd5e1; text-decoration: none; font-size: 14px; }
 .leagues a.on { background: #16a34a; color: #fff; font-weight: bold; }
 main { padding: 6px 14px 20px; }
+.age { display: none; align-items: center; gap: 10px; background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 10px 12px; margin: 0 0 12px; font-size: 12px; line-height: 1.5; color: #cbd5e1; }
+.age button { flex-shrink: 0; padding: 8px 14px; border: 0; border-radius: 14px; background: #16a34a; color: #fff; font-weight: bold; font-size: 13px; }
 .card { background: #111a2e; border-radius: 14px; padding: 14px; margin-bottom: 12px; border: 1px solid #1c2740; }
 .card.ok { border-left: 4px solid #16a34a; }
 .card.bad { border-left: 4px solid #dc2626; }
@@ -50,30 +55,51 @@ main { padding: 6px 14px 20px; }
 .sum .big { font-size: 38px; font-weight: bold; color: #22c55e; }
 .note { font-size: 12px; color: #94a3b8; margin-top: 8px; line-height: 1.5; }
 .pick { font-size: 14px; margin-top: 10px; text-align: center; }
+.doc h2 { font-size: 22px; margin: 6px 0 8px; }
+.doc h3 { font-size: 16px; margin: 22px 0 6px; color: #f1f5f9; }
+.doc p, .doc li { font-size: 14px; line-height: 1.65; color: #cbd5e1; }
+.doc ul, .doc ol { padding-left: 20px; }
+.doc .lead { color: #94a3b8; }
+.doc .box { background: #111a2e; border: 1px solid #1c2740; border-radius: 12px; padding: 12px 14px; margin: 12px 0; }
+footer { padding: 6px 14px 24px; text-align: center; font-size: 12px; color: #64748b; line-height: 1.8; }
+footer a { color: #94a3b8; text-decoration: none; margin: 0 6px; }
 nav.bottom { position: fixed; bottom: 0; left: 0; right: 0; display: flex; background: #0f172a; border-top: 1px solid #1c2740; padding-bottom: env(safe-area-inset-bottom); }
-nav.bottom a { flex: 1; text-align: center; padding: 14px 0; color: #94a3b8; text-decoration: none; font-size: 14px; }
-nav.bottom a.on { color: #22c55e; font-weight: bold; border-top: 3px solid #22c55e; padding-top: 11px; }
+nav.bottom a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 9px 0 8px; color: #94a3b8; text-decoration: none; font-size: 11px; }
+nav.bottom a span { font-size: 18px; }
+nav.bottom a.on { color: #22c55e; font-weight: bold; }
 </style>
 </head>
 <body>
 <header>
   <div class="top">
-    <h1>⚽ Football Predictor</h1>
+    <div class="brand"><img src="/icon.svg" alt=""><h1>Football Predictor</h1></div>
     <button id="install">Install app</button>
   </div>
+  {% if leagues %}
   <div class="leagues">
     {% for code, name in leagues %}
     <a href="?league={{ code }}" class="{% if code == league %}on{% endif %}">{{ name }}</a>
     {% endfor %}
   </div>
+  {% endif %}
 </header>
 <main>
+<div id="age" class="age">
+  <div><b>18+ only.</b> These are statistical estimates, not betting tips or guarantees. If gambling is causing you problems, call the free helpline 0800 006 008 (South Africa). <a href="{% url 'legal' %}#help">More help</a></div>
+  <button type="button" id="ageok">OK</button>
+</div>
 {% block content %}{% endblock %}
 <p class="note">Predictions are estimates from past goals data. They are not guaranteed. Never bet money you cannot afford to lose.</p>
 </main>
+<footer>
+  <div><a href="{% url 'about' %}">How it works</a> · <a href="{% url 'track' %}">Track record</a> · <a href="{% url 'legal' %}">Legal</a></div>
+  <div>Match data: football-data.org · 18+ · Play responsibly</div>
+</footer>
 <nav class="bottom">
-  <a href="{% url 'index' %}?league={{ league }}" class="{% if page == 'upcoming' %}on{% endif %}">📅 Predictions</a>
-  <a href="{% url 'results' %}?league={{ league }}" class="{% if page == 'results' %}on{% endif %}">📊 Results</a>
+  <a href="{% url 'index' %}{% if league and league != 'ALL' %}?league={{ league }}{% endif %}" class="{% if page == 'upcoming' %}on{% endif %}"><span>📅</span>Predictions</a>
+  <a href="{% url 'results' %}{% if league and league != 'ALL' %}?league={{ league }}{% endif %}" class="{% if page == 'results' %}on{% endif %}"><span>📊</span>Results</a>
+  <a href="{% url 'track' %}{% if league %}?league={{ league }}{% endif %}" class="{% if page == 'track' %}on{% endif %}"><span>🏆</span>Record</a>
+  <a href="{% url 'about' %}" class="{% if page == 'about' or page == 'legal' %}on{% endif %}"><span>ℹ️</span>About</a>
 </nav>
 <script>
 if ("serviceWorker" in navigator) {
@@ -91,6 +117,14 @@ btn.addEventListener("click", function () {
   deferred.prompt();
   deferred = null;
   btn.style.display = "none";
+});
+var age = document.getElementById("age");
+var seen = false;
+try { seen = !!localStorage.getItem("fp18"); } catch (e) { seen = false; }
+if (!seen) { age.style.display = "flex"; }
+document.getElementById("ageok").addEventListener("click", function () {
+  age.style.display = "none";
+  try { localStorage.setItem("fp18", "1"); } catch (e) {}
 });
 document.querySelectorAll("[data-utc]").forEach(function (el) {
   var d = new Date(el.getAttribute("data-utc"));
